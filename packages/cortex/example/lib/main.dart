@@ -193,8 +193,7 @@ class _MyAppState extends State<MyApp> {
         "params": {
           "clientId": "${Constant.clientId}",
           "clientSecret": "${Constant.clientSecret}",
-          "debit": ${Constant.debitNumber},
-          "license": "${Constant.licenseId}"
+          "debit": ${Constant.debitNumber}
           } 
         } ''';
     sendRequestToCortex(json);

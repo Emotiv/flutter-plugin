@@ -7,7 +7,6 @@
    <application
         android:label="cortex_example"
         android:name="${applicationName}"
-        android:extractNativeLibs="true"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
@@ -34,7 +33,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data 
+                <data
                     android:scheme="${appAuthRedirectScheme}"
                     android:host="authorize" />
             </intent-filter>

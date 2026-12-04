@@ -8,6 +8,11 @@ A Flutter plugin to access Cortex library and work with Emotiv EEG headset
 | :-----: | :---: | :---: | :---: | :---: | :-----: |
 |   ✔️    |  ✔️  |      |     |       |         |
 
+## Development Environment
+
+- Flutter 3.50.1 (stable)
+- Dart 3.14.0
+
 ## Usage
 
 To use this plugin, add `cortex` as a dependency in your pubspec.yaml.
