@@ -66,7 +66,7 @@ public class CortexManager implements PluginRegistry.NewIntentListener, Response
             String codeParam = intent.getData().getQueryParameter("code");
             if (codeParam != null && !codeParam.isEmpty()) {
                 code = codeParam;
-                Log.d(LOG_TAG, "Authentication code extracted from URI: " + code);
+                Log.d(LOG_TAG, "Authentication code extracted from URI");
             } else {
                 Log.e(LOG_TAG, "Cannot extract code from URI query parameter");
             }
