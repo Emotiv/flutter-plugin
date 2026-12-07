@@ -57,9 +57,85 @@ sendRequestToCortex('{ "id": 1, "jsonrpc": "2.0", "method": "queryHeadsets"}');
 ```
 
 Also see the `example` subdirectory for the example application that uses to work with real device.
-Remember to add 
-- `EmotivCortexLib.aar` to your main project with Android build
-- `EmotivCortexLib.xcframework` to folder `Frameworks` of iOS plugin with iOS build
+
+## iOS setup
+
+### 1. Install the required tools
+
+- Install Xcode and its iOS platform components.
+- Install Flutter (stable; this repository was developed with Flutter 3.50.1). Dart is included with Flutter.
+- Install CocoaPods and Git LFS. With Homebrew:
+
+  ```sh
+  brew install cocoapods git-lfs
+  ```
+
+- Check the installations:
+
+  ```sh
+  flutter doctor -v
+  pod --version
+  git lfs version
+  ```
+
+### 2. Download the iOS framework
+
+From the repository root, initialize Git LFS and download the framework binaries:
+
+```sh
+git lfs install
+git lfs pull
+```
+
+Confirm this file exists:
+
+```text
+packages/cortex/ios/Frameworks/EmotivCortexLib.xcframework/Info.plist
+```
+
+The plugin's podspec integrates and embeds the framework; do not add the XCFramework manually in Xcode.
+
+### 3. Install dependencies for the example app
+
+From the repository root:
+
+```sh
+cd packages/cortex/example
+flutter pub get
+cd ios
+pod install
+cd ..
+```
+
+### 4. Build and run
+
+Open the CocoaPods workspace (not `Runner.xcodeproj`):
+
+```sh
+open ios/Runner.xcworkspace
+```
+
+In Xcode, select the `Runner` target and configure a Development Team under **Signing & Capabilities** to run on a physical iPhone. Or run from the example directory:
+
+```sh
+flutter devices
+flutter run -d <device-id>
+```
+
+To build an iOS device app without signing:
+
+```sh
+flutter build ios --no-codesign
+```
+
+### 5. iOS requirements and simulator limitation
+
+- The framework requires **iOS 16.0 or later**. Set the app deployment target and the Podfile platform to `16.0`.
+- Physical iOS devices use the framework's `arm64` slice.
+- The supplied simulator slice is **x86_64 only**. The podspec excludes `arm64` simulator builds; an `arm64` simulator slice must be provided by the framework vendor for native Apple Silicon simulator builds.
+- Apps using the headset's Bluetooth features must include `NSBluetoothAlwaysUsageDescription` in their `Info.plist`.
+
+For Android builds, add `EmotivCortexLib.aar` to the Android project as described by its setup instructions.
 
 ### Attention
 

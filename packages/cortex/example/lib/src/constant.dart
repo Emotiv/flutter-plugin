@@ -47,4 +47,5 @@ class Constant {
   /* Warning code */
   static const int headsetIsConnected = 104;
   static const int headsetConnectionTimeout = 102;
+  static const int headsetScanFinished = 142;
 }

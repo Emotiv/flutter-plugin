@@ -26,7 +26,10 @@
     //NSLog(@"onListenWithArguments");
     self.onEventUpdated = ^(NSString* data)
     {
-        eventSink(data);
+        // Cortex calls back from its own threads; Flutter requires the platform thread.
+        dispatch_async(dispatch_get_main_queue(), ^{
+            eventSink(data);
+        });
         //NSLog(@"Sending event to flutter: %@", data);
     };
         

@@ -52,7 +52,16 @@ class _MyAppState extends State<MyApp> {
             print("cortex token: $_cortexToken");
             break;
           case Constant.queryHeadsetRequestId:
+            if (event.isResponseError()) {
+              debugPrint('queryHeadsets failed.');
+              break;
+            }
             var data = event.getResponseBody();
+            if (data is! List) {
+              debugPrint('queryHeadsets returned an unexpected response.');
+              break;
+            }
+            debugPrint('queryHeadsets found ${data.length} headset(s).');
             List<Headset> headset = <Headset>[];
             for (var element in data) {
               Headset h = Headset(
@@ -94,10 +103,21 @@ class _MyAppState extends State<MyApp> {
     );
     _streamSubscriptions.add(
       warningEvents.listen((event) {
-        if (event.getWarningCode() == Constant.headsetIsConnected) {
+        final code = event.getWarningCode();
+        // 1xx warnings describe headset scan/connection events.
+        if (code >= 100 && code < 200) {
+          debugPrint(
+            'Cortex headset warning $code: ${event.getWarningMessage()}',
+          );
+        } else {
+          debugPrint('Cortex warning $code');
+        }
+        if (code == Constant.headsetIsConnected) {
           // query headset again to update status
           var data = event.getWarningMessage();
           _activeHeadset = data["headsetId"];
+          _queryHeadset();
+        } else if (code == Constant.headsetScanFinished) {
           _queryHeadset();
         }
       }),
@@ -323,76 +343,86 @@ class _MyAppState extends State<MyApp> {
       home: Scaffold(
         appBar: AppBar(title: const Text('Plugin example app')),
         body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              DataTable(
-                showCheckboxColumn: false,
-                horizontalMargin: 5,
-                dataTextStyle: const TextStyle(
-                  fontSize: 12,
-                  color: Colors.black,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                DataTable(
+                  showCheckboxColumn: false,
+                  horizontalMargin: 5,
+                  dataTextStyle: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.black,
+                  ),
+                  columns: const [
+                    DataColumn(label: Text('HeadsetId')),
+                    DataColumn(label: Text('isVirtualHeadset')),
+                    DataColumn(label: Text('Status')),
+                  ],
+                  rows: List.generate(
+                    _headsetList.length,
+                    (index) => _getDataRow(_headsetList[index]),
+                  ),
                 ),
-                columns: const [
-                  DataColumn(label: Text('HeadsetId')),
-                  DataColumn(label: Text('isVirtualHeadset')),
-                  DataColumn(label: Text('Status')),
-                ],
-                rows: List.generate(
-                  _headsetList.length,
-                  (index) => _getDataRow(_headsetList[index]),
+                const SizedBox(height: 100.0),
+                TextButton(
+                  onPressed:
+                      () => sendRequestToCortex(
+                        '{ "id": ${Constant.getUserLoggedInRequestId}, "jsonrpc": "2.0", "method": "getUserLogin"}',
+                      ),
+                  child: const Text("Get User Login"),
                 ),
-              ),
-              const SizedBox(height: 100.0),
-              TextButton(
-                onPressed:
-                    () => sendRequestToCortex(
-                      '{ "id": ${Constant.getUserLoggedInRequestId}, "jsonrpc": "2.0", "method": "getUserLogin"}',
-                    ),
-                child: const Text("Get User Login"),
-              ),
-              const SizedBox(height: 5.0),
-              TextButton(onPressed: _login, child: const Text("Login")),
-              const SizedBox(height: 5.0),
-              TextButton(onPressed: _logout, child: const Text("Logout")),
-              const SizedBox(height: 5.0),
-              TextButton(onPressed: _authorize, child: const Text("Authorize")),
-              const SizedBox(height: 5.0),
-              TextButton(
-                onPressed: _getUserInfo,
-                child: const Text("Get User Information"),
-              ),
-              const SizedBox(height: 5.0),
-              TextButton(
-                onPressed: _getLicenseInfo,
-                child: const Text("Get License Information"),
-              ),
-              const SizedBox(height: 5.0),
-              TextButton(
-                onPressed: _queryHeadset,
-                child: const Text("QueryHeadset"),
-              ),
-              const SizedBox(height: 5.0),
-              TextButton(
-                onPressed: _createSession,
-                child: const Text("Create Session"),
-              ),
-              const SizedBox(height: 5.0),
-              TextButton(
-                onPressed: _subscribeData,
-                child: const Text("Subscribe Data"),
-              ),
-              const SizedBox(height: 5.0),
-              TextButton(
-                onPressed: _unsubscribeData,
-                child: const Text("Unsubscribe Data"),
-              ),
-              const SizedBox(height: 5.0),
-              TextButton(
-                onPressed: _closeSession,
-                child: const Text("close session"),
-              ),
-            ],
+                const SizedBox(height: 5.0),
+                TextButton(onPressed: _login, child: const Text("Login")),
+                const SizedBox(height: 5.0),
+                TextButton(onPressed: _logout, child: const Text("Logout")),
+                const SizedBox(height: 5.0),
+                TextButton(
+                  onPressed: _authorize,
+                  child: const Text("Authorize"),
+                ),
+                const SizedBox(height: 5.0),
+                TextButton(
+                  onPressed: _getUserInfo,
+                  child: const Text("Get User Information"),
+                ),
+                const SizedBox(height: 5.0),
+                TextButton(
+                  onPressed: _getLicenseInfo,
+                  child: const Text("Get License Information"),
+                ),
+                const SizedBox(height: 5.0),
+                TextButton(
+                  onPressed: _refreshHeadset,
+                  child: const Text("Scan Headsets"),
+                ),
+                const SizedBox(height: 5.0),
+                TextButton(
+                  onPressed: _queryHeadset,
+                  child: const Text("QueryHeadset"),
+                ),
+                const SizedBox(height: 5.0),
+                TextButton(
+                  onPressed: _createSession,
+                  child: const Text("Create Session"),
+                ),
+                const SizedBox(height: 5.0),
+                TextButton(
+                  onPressed: _subscribeData,
+                  child: const Text("Subscribe Data"),
+                ),
+                const SizedBox(height: 5.0),
+                TextButton(
+                  onPressed: _unsubscribeData,
+                  child: const Text("Unsubscribe Data"),
+                ),
+                const SizedBox(height: 5.0),
+                TextButton(
+                  onPressed: _closeSession,
+                  child: const Text("close session"),
+                ),
+              ],
+            ),
           ),
         ),
       ),
