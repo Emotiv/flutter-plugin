@@ -80,12 +80,7 @@ Also see the `example` subdirectory for the example application that uses to wor
 
 ### 2. Download the iOS framework
 
-From the repository root, initialize Git LFS and download the framework binaries:
-
-```sh
-git lfs install
-git lfs pull
-```
+Obtain `EmotivCortexLib.xcframework` separately from Emotiv and copy it into `packages/cortex/ios/Frameworks/` (create the directory if needed). The framework is not included in this repository and is not downloaded by Git LFS.
 
 Confirm this file exists:
 
