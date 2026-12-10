@@ -10,7 +10,7 @@ on:
 jobs:
   publish:
     environment:
-      name: pub.dev
+      name: pub.dev  
     permissions:
       id-token: write # Required for authentication using OIDC
     runs-on: ubuntu-latest
@@ -22,4 +22,5 @@ jobs:
       # Here you can insert custom steps you need
       # - run: dart tool/generate-code.dart
       - name: Publish
+        working-directory: packages/cortex
         run: dart pub publish --force
