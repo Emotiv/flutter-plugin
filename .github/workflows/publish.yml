@@ -9,7 +9,8 @@ on:
 # Publish using custom workflow
 jobs:
   publish:
-    environment: pub.dev
+    environment:
+      name: pub.dev
     permissions:
       id-token: write # Required for authentication using OIDC
     runs-on: ubuntu-latest
