@@ -17,11 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       - uses: dart-lang/setup-dart@v1
+      - uses: subosito/flutter-action@v2.24.0
       - name: Install dependencies
         working-directory: packages/cortex
-        run: dart pub get
+        run: flutter pub get
       # Here you can insert custom steps you need
       # - run: dart tool/generate-code.dart
       - name: Publish
         working-directory: packages/cortex
-        run: dart pub publish --force
+        run: flutter pub publish --force
