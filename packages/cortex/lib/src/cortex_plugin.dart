@@ -23,7 +23,7 @@ class Cortex extends CortexPlatform {
   @override
   Future<void> sendRequestToCortex(String command) async {
     try {
-      return _channel
+      return await _channel
           .invokeMethod('sendRequest', <String, dynamic>{'command': command});
     } on PlatformException catch (e) {
       throw 'Unable to execute command $command, $e';
