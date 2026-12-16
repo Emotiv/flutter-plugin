@@ -58,6 +58,11 @@ sendRequestToCortex('{ "id": 1, "jsonrpc": "2.0", "method": "queryHeadsets"}');
 
 Also see the `example` subdirectory for the example application that uses to work with real device.
 
+## Android requirements
+
+- Use Android SDK Platform 36 or later to build. The Cortex AAR declares `minCompileSdk=36`.
+- Add `EmotivCortexLib.aar` to the Android project as described by its setup instructions.
+
 ## iOS setup
 
 ### 1. Install the required tools
@@ -123,14 +128,10 @@ To build an iOS device app without signing:
 flutter build ios --no-codesign
 ```
 
-### 5. iOS requirements and simulator limitation
+### 5. iOS requirements
 
-- The framework requires **iOS 16.0 or later**. Set the app deployment target and the Podfile platform to `16.0`.
-- Physical iOS devices use the framework's `arm64` slice.
-- The supplied simulator slice is **x86_64 only**. The podspec excludes `arm64` simulator builds; an `arm64` simulator slice must be provided by the framework vendor for native Apple Silicon simulator builds.
+- Use **iOS 16.0 or later**. Set the app deployment target and the Podfile platform to `16.0`.
 - Apps using the headset's Bluetooth features must include `NSBluetoothAlwaysUsageDescription` in their `Info.plist`.
-
-For Android builds, add `EmotivCortexLib.aar` to the Android project as described by its setup instructions.
 
 ### Attention
 
