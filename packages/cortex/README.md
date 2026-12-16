@@ -131,6 +131,8 @@ flutter build ios --no-codesign
 ### 5. iOS requirements
 
 - Use **iOS 16.0 or later**. Set the app deployment target and the Podfile platform to `16.0`.
+- Physical iOS devices use the framework's `arm64` slice.
+- The supplied simulator slice is **x86_64 only**. The podspec excludes `arm64` simulator builds; an `arm64` simulator slice must be provided by the framework vendor for native Apple Silicon simulator builds.
 - Apps using the headset's Bluetooth features must include `NSBluetoothAlwaysUsageDescription` in their `Info.plist`.
 
 ### Attention
